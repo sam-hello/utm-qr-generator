@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<!-- saved from url=(0043)file:///Users/sambye/Downloads/index_2.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AoPS Academy — UTM Link Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link href="./AoPS Academy — UTM Link Generator_files/css2" rel="stylesheet">
+  <script src="./AoPS Academy — UTM Link Generator_files/qrcode.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4f0;
+      --surface: #ffffff;
+      --surface-2: #f0ede8;
+      --border: #ddd9d0;
+      --border-strong: #bbb5a8;
+      --text: #1a1916;
+      --text-muted: #6b6760;
+      --text-faint: #9e9a94;
+      --accent: #d44c2d;
+      --accent-hover: #b83d22;
+      --accent-light: #fdf0ec;
+      --success: #2d7a4f;
+      --success-bg: #eaf5f0;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', sans-serif;
+      --radius: 6px;
+      --radius-lg: 10px;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 48px 24px;
+    }
+
+    .page { max-width: 640px; margin: 0 auto; }
+
+    header { margin-bottom: 40px; }
+
+    .logo {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 16px;
+    }
+
+    h1 { font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--text); margin-bottom: 8px; }
+
+    .subtitle { font-size: 15px; color: var(--text-muted); line-height: 1.6; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label { font-size: 13px; font-weight: 500; color: var(--text); }
+    label .req { color: var(--accent); margin-left: 2px; }
+    label .opt { font-weight: 400; color: var(--text-faint); }
+
+    input[type="text"], input[type="email"], select {
+      font-family: var(--sans);
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus { border-color: var(--text); }
+    input::placeholder { color: var(--text-faint); }
+
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-muted);
+      pointer-events: none;
+    }
+
+    .hint { font-size: 12px; color: var(--text-faint); line-height: 1.5; }
+    .hint code {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    .error-msg { font-size: 12px; color: var(--accent); display: none; }
+    .field.has-error input, .field.has-error select { border-color: var(--accent); }
+    .field.has-error .error-msg { display: block; }
+
+    .radio-group { display: flex; gap: 20px; }
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    input[type="radio"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+    .btn-generate {
+      width: 100%;
+      padding: 12px;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      margin-top: 8px;
+    }
+    .btn-generate:hover { background: var(--accent-hover); }
+    .btn-generate:active { transform: scale(0.99); }
+
+    .output-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: none;
+      animation: slideIn 0.2s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .output-header {
+      background: var(--text);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .output-header-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .btn-copy {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: rgba(255,255,255,0.9);
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 4px;
+      padding: 4px 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-copy:hover { background: rgba(255,255,255,0.1); }
+    .btn-copy.copied { color: #7edcab; border-color: #7edcab; }
+
+    .output-url {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.7;
+      word-break: break-all;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .output-meta {
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .meta-pill strong { font-weight: 500; color: var(--text); }
+
+    .qr-section {
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qr-section-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    #qr-canvas {
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: inline-block;
+    }
+
+    #qr-canvas canvas, #qr-canvas img { display: block; }
+
+    .btn-download {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-download:hover { background: var(--surface-2); }
+
+    .desc-note {
+      padding: 12px 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-style: italic;
+      display: none;
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-faint);
+      font-family: var(--mono);
+    }
+
+    @media (max-width: 500px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: 1; }
+      body { padding: 32px 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="logo">AoPS Academy</div>
+    <h1>UTM link generator</h1>
+    <p class="subtitle">Generate a tracking link for your campus. Your link is built instantly — no email needed.</p>
+  </header>
+
+  <div class="card">
+    <div class="card-title">Your details</div>
+    <div class="form-grid">
+      <div class="field full" id="f-email">
+        <label>Email <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="your@artofproblemsolving.com">
+        <span class="error-msg">Email is required</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Link destination</div>
+    <div class="form-grid">
+      <div class="field" id="f-campus">
+        <label>Campus <span class="req">*</span></label>
+        <div class="select-wrap">
+          <select id="campus">
+            <option value="">Select campus</option>
+            <option>Alpharetta</option>
+            <option>Bellevue</option>
+            <option>Bethesda</option>
+            <option>Fremont</option>
+            <option>Frisco</option>
+            <option>Irvine</option>
+            <option>Johns Creek</option>
+            <option>Lexington</option>
+            <option>Naperville</option>
+            <option>Princeton</option>
+            <option>Redmond</option>
+            <option>San Diego</option>
+            <option>San Jose</option>
+            <option>Sugar Land</option>
+            <option>Vienna</option>
+          </select>
+        </div>
+        <span class="error-msg">Please select a campus</span>
+      </div>
+
+      <div class="field" id="f-dest">
+        <label>Destination URL <span class="req">*</span></label>
+        <input type="text" id="dest" placeholder="https://aopsacademy.com/...">
+        <span class="error-msg">Please enter a destination URL</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">UTM parameters</div>
+    <div class="form-grid">
+
+      <div class="field" id="f-source">
+        <label>UTM source <span class="req">*</span></label>
+        <div class="select-wrap">
+          <select id="source">
+            <option value="">Select source</option>
+            <option value="google">Google</option>
+            <option value="facebook">Facebook</option>
+            <option value="instagram">Instagram</option>
+            <option value="email">Email</option>
+            <option value="flyer">Flyer</option>
+            <option value="referral">Referral</option>
+            <option value="nextdoor">Nextdoor</option>
+            <option value="direct">Direct</option>
+          </select>
+        </div>
+        <span class="error-msg">Please select a source</span>
+      </div>
+
+      <div class="field" id="f-medium">
+        <label>UTM medium <span class="req">*</span></label>
+        <div class="select-wrap">
+          <select id="medium">
+            <option value="">Select medium</option>
+            <option value="cpc">CPC / paid search</option>
+            <option value="paid_social">Paid social</option>
+            <option value="organic_social">Organic social</option>
+            <option value="email">Email</option>
+            <option value="print">Print</option>
+            <option value="event">Event</option>
+            <option value="referral">Referral</option>
+          </select>
+        </div>
+        <span class="error-msg">Please select a medium</span>
+      </div>
+
+      <div class="field full" id="f-campaign">
+        <label>Campaign name <span class="req">*</span></label>
+        <input type="text" id="campaign" placeholder="2026_openhouse_redmond">
+        <span class="hint">Lowercase, underscores only — format: <code>[year]_[event]_[campus]</code>. Campaign names can be reused; data is filtered by date.</span>
+        <span class="error-msg">Campaign name is required (lowercase and underscores only)</span>
+      </div>
+
+      <div class="field full">
+        <label>Short description <span class="opt">(optional)</span></label>
+        <input type="text" id="desc" placeholder="e.g. Spring open house flyer for lobby table">
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">QR code</div>
+    <div class="form-grid">
+      <div class="field full" id="f-qr">
+        <label>Does this link need a QR code? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-label"><input type="radio" name="qr" value="yes"> Yes</label>
+          <label class="radio-label"><input type="radio" name="qr" value="no" checked=""> No</label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-generate" onclick="generate()">Generate tracking link →</button>
+
+  <div class="output-card" id="output" style="margin-top:24px">
+    <div class="output-header">
+      <span class="output-header-label">Generated link</span>
+      <button class="btn-copy" id="copy-btn" onclick="copyLink()">Copy</button>
+    </div>
+    <div class="output-url" id="url-display"></div>
+    <div class="output-meta" id="meta-pills"></div>
+    <div class="qr-section" id="qr-section">
+      <span class="qr-section-label">QR code</span>
+      <div id="qr-canvas"></div>
+      <button class="btn-download" onclick="downloadQR()">Download PNG</button>
+    </div>
+    <div class="desc-note" id="desc-note"></div>
+  </div>
+
+  <footer>
+    AoPS Academy · Internal tool
+  </footer>
+
+</div>
+<script>
+  var qrInstance = null;
+
+  function validate() {
+    const fields = [
+      { id: 'f-email',    val: () => document.getElementById('email').value.trim() },
+      { id: 'f-campus',   val: () => document.getElementById('campus').value },
+      { id: 'f-dest',     val: () => document.getElementById('dest').value.trim() },
+      { id: 'f-source',   val: () => document.getElementById('source').value },
+      { id: 'f-medium',   val: () => document.getElementById('medium').value },
+      { id: 'f-campaign', val: () => document.getElementById('campaign').value.trim() },
+    ];
+    let ok = true;
+    fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      if (!f.val()) { el.classList.add('has-error'); ok = false; }
+      else el.classList.remove('has-error');
+    });
+    return ok;
+  }
+
+  function generate() {
+    if (!validate()) return;
+
+    const campus   = document.getElementById('campus').value;
+    const dest     = document.getElementById('dest').value.trim().replace(/\/$/, '');
+    const source   = document.getElementById('source').value;
+    const medium   = document.getElementById('medium').value;
+    const campaign = document.getElementById('campaign').value.trim();
+    const desc     = document.getElementById('desc').value.trim();
+    const qr       = document.querySelector('input[name="qr"]:checked')?.value || 'no';
+
+    const params = new URLSearchParams({
+      utm_source:   source,
+      utm_medium:   medium,
+      utm_campaign: campaign,
+      utm_content:  campus.toLowerCase().replace(/\s+/g, '_'),
+    });
+
+    const url = dest + '?' + params.toString();
+    document.getElementById('url-display').textContent = url;
+
+    const pills = [
+      { label: 'source', val: source },
+      { label: 'medium', val: medium },
+      { label: 'campaign', val: campaign },
+      { label: 'campus', val: campus },
+    ];
+    document.getElementById('meta-pills').innerHTML = pills
+      .map(p => `<span class="meta-pill"><strong>${p.label}</strong> ${p.val}</span>`)
+      .join('');
+
+    const qrSection = document.getElementById('qr-section');
+    if (qr === 'yes') {
+      qrSection.style.display = 'flex';
+      const canvas = document.getElementById('qr-canvas');
+      canvas.innerHTML = '';
+      qrInstance = new QRCode(canvas, {
+        text: url,
+        width: 200,
+        height: 200,
+        colorDark: '#1a1916',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M,
+      });
+    } else {
+      qrSection.style.display = 'none';
+      qrInstance = null;
+    }
+
+    const descNote = document.getElementById('desc-note');
+    if (desc) { descNote.textContent = desc; descNote.style.display = 'block'; }
+    else descNote.style.display = 'none';
+
+    const output = document.getElementById('output');
+    output.style.display = 'block';
+    output.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copy';
+    btn.classList.remove('copied');
+  }
+
+  function copyLink() {
+    const url = document.getElementById('url-display').textContent;
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function downloadQR() {
+    const canvas = document.querySelector('#qr-canvas canvas');
+    if (!canvas) return;
+    const campaign = document.getElementById('campaign').value.trim() || 'qr';
+    const link = document.createElement('a');
+    link.download = 'qr_' + campaign + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  document.getElementById('campaign').addEventListener('input', function() {
+    this.value = this.value.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+  });
+</script>
+
+
+</body></html>
